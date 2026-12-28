@@ -11,7 +11,7 @@ description = "COSMIC Store on GPUI"
 # Stands in for `cosmic` in the sources shared with the libcosmic app.
 cosmic = { package = "cosmic-icon-shim", path = "shim" }
 # `cosmic-gpui` lives in cosmic-epoch-gpui, so this builds from inside that checkout.
-cosmic-gpui = { path = "../../cosmic-gpui", features = ["single-instance"] }
+cosmic-gpui = { path = "../../cosmic-gpui", features = ["activation", "single-instance"] }
 gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61" }
 gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61", features = ["font-kit", "wayland", "x11"] }
 cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = ["macro"] }

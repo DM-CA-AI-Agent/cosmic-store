@@ -90,6 +90,22 @@ fn button(
     Button::new(id, label).kind(kind).on_click(on(store, call))
 }
 
+/// A button that starts another app, which needs the window the click was in.
+fn launch_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    kind: ButtonKind,
+    store: &Entity<Store>,
+    desktop_id: String,
+) -> Button {
+    let store = store.clone();
+    Button::new(id, label)
+        .kind(kind)
+        .on_click(move |_, window, cx| {
+            store.update(cx, |store, cx| store.launch(desktop_id.clone(), window, cx))
+        })
+}
+
 /// Keeps a press on a card's button from also opening the card.
 fn controls(children: Vec<AnyElement>) -> Div {
     row()
@@ -285,12 +301,12 @@ fn app_buttons(
             );
         }
         buttons.push(
-            button(
+            launch_button(
                 key("settings"),
                 fl!("show-in-settings"),
                 ButtonKind::Standard,
                 store,
-                |s, _| s.launch("com.system76.CosmicSettings.Appearance.desktop".into()),
+                "com.system76.CosmicSettings.Appearance.desktop".into(),
             )
             .into_any_element(),
         );
@@ -312,14 +328,13 @@ fn app_buttons(
                 .into_any_element(),
             );
         } else {
-            let desktop_id = desktop_id.clone();
             buttons.push(
-                button(
+                launch_button(
                     key("open"),
                     fl!("open"),
                     ButtonKind::Suggested,
                     store,
-                    move |s, _| s.launch(desktop_id.clone()),
+                    desktop_id.clone(),
                 )
                 .into_any_element(),
             );
@@ -674,12 +689,12 @@ fn installed(s: &Store, store: &Entity<Store>, width: f32, cx: &App) -> Div {
             .map(|desktop_id| {
                 let desktop_id = desktop_id.clone();
                 vec![
-                    button(
+                    launch_button(
                         ("open", i),
                         fl!("open"),
                         ButtonKind::Standard,
                         store,
-                        move |s, _| s.launch(desktop_id.clone()),
+                        desktop_id,
                     )
                     .into_any_element(),
                 ]
@@ -1427,7 +1442,7 @@ impl Store {
             }
             "left" | "up" if gallery => self.show_screenshot(-1, cx),
             "right" | "down" if gallery => self.show_screenshot(1, cx),
-            "w" if key.modifiers.control => window.remove_window(),
+            "w" | "q" if key.modifiers.control => window.remove_window(),
             "f" if key.modifiers.control => {
                 self.search_active = true;
                 let handle = gpui::Focusable::focus_handle(self.search_input.read(cx), cx);

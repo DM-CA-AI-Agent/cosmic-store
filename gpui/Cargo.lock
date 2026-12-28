@@ -1302,6 +1302,7 @@ dependencies = [
 name = "cosmic-gpui"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "cosmic-config",
  "cosmic-freedesktop-icons",
  "cosmic-theme",
@@ -1310,6 +1311,8 @@ dependencies = [
  "image",
  "log",
  "unicode-segmentation",
+ "wayland-client",
+ "wayland-protocols",
  "zbus 6.8.0",
  "zeroize",
 ]

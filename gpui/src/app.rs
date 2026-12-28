@@ -1372,8 +1372,9 @@ impl Store {
         });
     }
 
-    /// Starts the app with the desktop file `desktop_id`.
-    pub fn launch(&self, desktop_id: String) {
+    /// Starts the app with the desktop file `desktop_id`, handing it the right
+    /// to come to the front.
+    pub fn launch(&self, desktop_id: String, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(feature = "desktop")]
         {
             let Some(session) = self.session.clone() else {
@@ -1381,38 +1382,54 @@ impl Store {
                 return;
             };
             let gpus = self.gpus.clone();
-            self.runtime.spawn(async move {
-                use freedesktop_desktop_entry as fde;
-                let found = tokio::task::spawn_blocking(move || {
-                    let locales = fde::get_languages_from_env();
-                    let entries = fde::Iter::new(fde::default_paths())
-                        .filter_map(|path| fde::DesktopEntry::from_path(path, Some(&locales)).ok())
-                        .collect::<Vec<_>>();
-                    let id = desktop_id.strip_suffix(".desktop").unwrap_or(&desktop_id);
-                    fde::find_app_by_id(&entries, fde::unicase::Ascii::new(id))
-                        .filter(|entry| entry.exec().is_some())
-                        .cloned()
-                        .map(|entry| (entry, locales))
-                })
-                .await;
-                if let Ok(Some((entry, locales))) = found {
-                    let exec =
-                        cosmic_launch::EntryLauncher::new(Arc::new(entry), Arc::from(locales));
-                    _ = cosmic_launch::spawn(
-                        &session,
-                        &exec,
-                        None,
-                        gpus.as_deref().unwrap_or_default(),
-                        None,
-                        Vec::new(),
-                        &[] as &[String],
-                    )
+            let runtime = self.runtime.clone();
+            let app_id = desktop_id.trim_end_matches(".desktop").to_owned();
+            let token = cosmic_gpui::activation_token(&app_id, window, cx);
+            cx.background_spawn(async move {
+                let env = token.await.map_or_else(Vec::new, |token| {
+                    ["XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP_ID"]
+                        .map(|name| (name.to_owned(), token.clone()))
+                        .to_vec()
+                });
+                runtime.spawn(async move {
+                    use freedesktop_desktop_entry as fde;
+                    let found = tokio::task::spawn_blocking(move || {
+                        let locales = fde::get_languages_from_env();
+                        let entries = fde::Iter::new(fde::default_paths())
+                            .filter_map(|path| {
+                                fde::DesktopEntry::from_path(path, Some(&locales)).ok()
+                            })
+                            .collect::<Vec<_>>();
+                        let id = desktop_id.strip_suffix(".desktop").unwrap_or(&desktop_id);
+                        fde::find_app_by_id(&entries, fde::unicase::Ascii::new(id))
+                            .filter(|entry| entry.exec().is_some())
+                            .cloned()
+                            .map(|entry| (entry, locales))
+                    })
                     .await;
-                }
-            });
+                    if let Ok(Some((entry, locales))) = found {
+                        let exec =
+                            cosmic_launch::EntryLauncher::new(Arc::new(entry), Arc::from(locales));
+                        _ = cosmic_launch::spawn(
+                            &session,
+                            &exec,
+                            None,
+                            gpus.as_deref().unwrap_or_default(),
+                            None,
+                            env,
+                            &[] as &[String],
+                        )
+                        .await;
+                    }
+                });
+            })
+            .detach();
         }
         #[cfg(not(feature = "desktop"))]
-        log::error!("cannot open {desktop_id}: built without the desktop feature");
+        {
+            let _ = (window, cx);
+            log::error!("cannot open {desktop_id}: built without the desktop feature");
+        }
     }
 
     /// Adds an applet to the panel or the dock and opens its settings.
