@@ -1,0 +1,74 @@
+[package]
+# The same name as the libcosmic app: the translations are filed under it.
+name = "cosmic-store"
+version = "1.12.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+description = "COSMIC Store on GPUI"
+
+[dependencies]
+# Stands in for `cosmic` in the sources shared with the libcosmic app.
+cosmic = { package = "cosmic-icon-shim", path = "shim" }
+# `cosmic-gpui` lives in cosmic-epoch-gpui, so this builds from inside that checkout.
+cosmic-gpui = { path = "../../cosmic-gpui", features = ["single-instance"] }
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9ad5df74c1f58dd61690dad599a6ca1905c51f5d" }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9ad5df74c1f58dd61690dad599a6ca1905c51f5d", features = ["font-kit", "wayland", "x11"] }
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = ["macro"] }
+chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+env_logger = "0.11"
+freedesktop_entry_parser = "2"
+futures = "0.3"
+image = "0.25"
+log = "0.4"
+open = "5"
+paste = "1"
+rayon = "1"
+regex = "1"
+reqwest = "0.13"
+serde = { version = "1", features = ["rc", "serde_derive"] }
+spdx = { git = "https://github.com/jackpot51/spdx.git" }
+tokio = { version = "1", features = ["fs", "rt-multi-thread", "sync", "time"] }
+xdg = "3"
+i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester"] }
+i18n-embed-fl = "0.10"
+rust-embed = "8"
+icu_collator = "2.2"
+icu_locale = "2.2"
+appstream = { git = "https://github.com/jackpot51/appstream.git" }
+flate2 = "1"
+libc = "0.2"
+sys-locale = "0.3"
+serde_yaml = "0.9"
+atomicwrites = { git = "https://github.com/jackpot51/rust-atomicwrites" }
+bitcode = { version = "0.6", features = ["serde"] }
+dirs = "7.0.0"
+zstd = "0.14.3"
+cosmic-theme-bundle-config = { git = "https://github.com/pop-os/cosmic-settings", optional = true }
+sha2 = { version = "0.10", optional = true }
+tempfile = { version = "3", optional = true }
+cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false, optional = true }
+libflatpak = { version = "0.7", optional = true }
+cosmic-login1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
+zbus = { version = "6", optional = true }
+notify-rust = { version = "4", optional = true }
+packagekit-zbus = { version = "0.2", optional = true }
+cosmic-panel-config = { git = "https://github.com/pop-os/cosmic-panel", optional = true }
+freedesktop-desktop-entry = { version = "0.8.4", optional = true }
+cosmic-launch = { git = "https://github.com/pop-os/libcosmic.git", default-features = false, features = ["tokio", "systemd"], optional = true }
+
+# The same features as the libcosmic app, minus the ones that chose its renderer.
+[features]
+default = ["constellations", "desktop", "flatpak", "logind", "notify", "wayland"]
+constellations = ["dep:cosmic-theme-bundle-config", "dep:cosmic-theme", "dep:sha2", "dep:tempfile"]
+desktop = ["dep:cosmic-launch", "dep:freedesktop-desktop-entry", "dep:zbus"]
+flatpak = ["dep:libflatpak"]
+logind = ["dep:cosmic-login1-zbus", "dep:zbus"]
+notify = ["dep:notify-rust"]
+packagekit = ["dep:packagekit-zbus", "dep:zbus"]
+pkgar = []
+rpm-ostree = []
+wayland = ["dep:cosmic-panel-config"]
+
+[workspace]

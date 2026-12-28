@@ -1,0 +1,13 @@
+[package]
+name = "cosmic-icon-shim"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+description = "The few `cosmic::widget::icon` types the Store's backends name, without a toolkit"
+
+[lib]
+name = "cosmic"
+
+[dependencies]
+cosmic-freedesktop-icons = { git = "https://github.com/pop-os/freedesktop-icons" }
