@@ -1286,13 +1286,13 @@ impl Store {
             repositories.push(recommended(
                 "flathub",
                 "Flathub",
-                include_bytes!("../../res/flathub.flatpakrepo"),
+                include_bytes!("../res/flathub.flatpakrepo"),
                 &[],
             ));
             repositories.push(recommended(
                 "cosmic",
                 "COSMIC Flatpak",
-                include_bytes!("../../res/cosmic.flatpakrepo"),
+                include_bytes!("../res/cosmic.flatpakrepo"),
                 &["flathub"],
             ));
         }

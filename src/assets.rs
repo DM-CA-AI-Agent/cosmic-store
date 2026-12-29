@@ -10,7 +10,7 @@ macro_rules! icons {
     ($($name:literal),* $(,)?) => {
         const ICONS: &[(&str, &[u8])] = &[$((
             concat!("icons/", $name, ".svg"),
-            include_bytes!(concat!("../../res/icons/", $name, ".svg")),
+            include_bytes!(concat!("../res/icons/", $name, ".svg")),
         )),*];
     };
 }

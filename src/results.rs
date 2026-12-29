@@ -1,5 +1,5 @@
 //! Lists of apps to show, and the cache of the explore page. The cache file has
-//! the same layout as the libcosmic app's, so either one can read it.
+//! the same layout as upstream's, so either one can read it.
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 

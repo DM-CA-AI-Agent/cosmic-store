@@ -1,9 +1,7 @@
-// SPDX-License-Identifier: GPL-3.0-only
+//! The same settings as upstream, in the same place.
 
-use cosmic::{
-    cosmic_config::{self, CosmicConfigEntry, cosmic_config_derive::CosmicConfigEntry},
-    theme,
-};
+use cosmic_config::{CosmicConfigEntry, cosmic_config_derive::CosmicConfigEntry};
+use cosmic_gpui::Mode;
 use serde::{Deserialize, Serialize};
 
 pub const CONFIG_VERSION: u64 = 1;
@@ -16,11 +14,11 @@ pub enum AppTheme {
 }
 
 impl AppTheme {
-    pub fn theme(&self) -> theme::Theme {
+    pub fn mode(self) -> Mode {
         match self {
-            Self::Dark => theme::Theme::dark(),
-            Self::Light => theme::Theme::light(),
-            Self::System => theme::system_preference(),
+            Self::Dark => Mode::Dark,
+            Self::Light => Mode::Light,
+            Self::System => Mode::System,
         }
     }
 }

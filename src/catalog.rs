@@ -1,6 +1,6 @@
 //! Everything that can be worked out from the backends without a window: what
 //! apps there are, which are installed, and what a search finds. Ported from
-//! the libcosmic app's `main.rs`.
+//! upstream's `main.rs`.
 
 use std::{
     cmp,
