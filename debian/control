@@ -7,8 +7,11 @@ Build-Depends:
     git,
     just (>= 1.13.0),
     libflatpak-dev,
+    libfontconfig-dev,
     libssl-dev,
+    libwayland-dev,
     libxkbcommon-dev,
+    libxkbcommon-x11-dev,
     pkg-config,
     rust-all,
 Standards-Version: 4.6.2
